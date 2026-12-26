@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.log
+pc/build/
+pc/dist/
+pc/*.exe
+previews/
+reddit/
+deploy.local.ps1
+.venv/
+venv/
+*.spec
+dist-release/
