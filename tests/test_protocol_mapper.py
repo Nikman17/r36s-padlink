@@ -153,7 +153,7 @@ class ValidationTest(unittest.TestCase):
                 s["perf"],
                 s["http"],
             ),
-            ("uk", 4, 100, 0, False, True),
+            ("en", 4, 100, 0, False, True),
         )
         p = validate_profile(
             {

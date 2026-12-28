@@ -240,7 +240,7 @@ class LiveScreen:
         )
 
     def draw(self, surf, snap, profile, settings, sysdata, toasts=()):
-        lang = settings.get("language", "uk")
+        lang = settings.get("language", "en")
         layout = profile.get("layout", "xbox")
         surf.fill(BG)
         clients = (snap.get("link") or {}).get("clients", [])
@@ -319,7 +319,7 @@ class LiveScreen:
         return surf
 
     def draw_center(self, surf, snap, profile, settings, sysdata, connected):
-        lang = settings.get("language", "uk")
+        lang = settings.get("language", "en")
         rect = CENTER_PANEL_RECT.copy()
         rr(surf, rect, PANEL, 15)
         virt = snap.get("virtual") or {}

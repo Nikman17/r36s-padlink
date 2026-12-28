@@ -20,7 +20,7 @@ def parse():
 
 
 def home():
-    return os.environ.get("PADLINK_HOME", "/storage/.config/r36s-padlink")
+    return os.environ.get("PADLINK_HOME") or HERE
 
 
 def open_input(device):

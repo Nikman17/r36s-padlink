@@ -140,7 +140,7 @@ def validate_profile(data, n=1):
 def default_settings():
     return {
         "version": 1,
-        "language": "uk",
+        "language": "en",
         "active_profile": 1,
         "brightness": None,
         "screen_off": 0,

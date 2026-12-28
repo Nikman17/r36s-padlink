@@ -11,3 +11,6 @@ deploy.local.ps1
 venv/
 *.spec
 dist-release/
+console/settings.json
+console/profiles.json
+console/hardware.json

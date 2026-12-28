@@ -13,7 +13,7 @@ R36S Pad Link перетворює портативну консоль R36S на
   - **PlayStation**: ПК бачить контролер DualShock 4. Нижня кнопка — Хрестик.
   - **Nintendo**: ПК бачить контролер Xbox 360, але кнопки працюють за надрукованими літерами R36S: надрукована A надсилає A, надрукована B — B.
 - Живий екран контролера з фізичними натисканнями, рухом стіків, точними кнопками й осями, які отримує ПК, RTT, рівнем Wi-Fi та зарядом акумулятора.
-- Меню через утримання FN з українським та англійським інтерфейсом.
+- Меню через утримання FN з англійським (типово) та українським інтерфейсом.
 - Чотири незалежні профілі.
 - Перепризначення кожної кнопки, включно з кількома фізичними входами на один вихід.
 - Налаштовуваний вихід короткого натискання FN і турбо 5, 10, 15 або 20 Гц.
@@ -22,7 +22,7 @@ R36S Pad Link перетворює портативну консоль R36S на
 - Автоматичне виявлення через UDP broadcast; у звичайній домашній мережі налаштовувати ПК не потрібно.
 - Консоль віддає приймач для ПК за адресою `http://<IP-консолі>:47980`.
 - Низька затримка: обробка вводу працює окремо від pygame-інтерфейсу, стан надсилається одразу після зміни, повторюється кожні 8 мс під час активного вводу та переходить на keepalive 100 мс у простої. Консоль також намагається вимкнути power save Wi-Fi.
-- Виміряно на цільовій Wi-Fi конфігурації: RTT приблизно 3-10 мс, типово близько 4 мс.
+- Виміряно на цільовій Wi-Fi конфігурації: RTT приблизно 3-10 мс, типово близько 4 мс; користувач спільноти на dArkOS виміряв 1-3 мс.
 
 ## Скриншоти
 
@@ -38,15 +38,25 @@ R36S Pad Link перетворює портативну консоль R36S на
 
 Додатково: [кореневе меню українською](docs/screenshots/uk_menu_root.png).
 
+## Швидке встановлення (SD-карта, без SSH)
+
+1. Завантажте `R36S-PadLink-v<ver>.zip` з [GitHub Releases](https://github.com/Nikman17/r36s-padlink/releases) і розпакуйте його.
+2. Вимкніть R36S, вставте SD-карту з іграми в ПК, відкрийте розділ з іграми та скопіюйте **обидва** елементи з теки `ports` всередині zip — скрипт `R36S Pad Link.sh` і теку `r36s-padlink` — до теки `ports` на карті:
+   - **AmberELEC / PAN4ELEC**: `roms/ports` на розділі з іграми (`/storage/roms/ports` на консолі).
+   - **dArkOS**: `ports` на розділі EASYROMS (`/roms/ports`, або `/roms2/ports` із другою SD-картою).
+3. Поверніть карту в консоль, увімкніть її та підключіть Wi-Fi в мережевих налаштуваннях EmulationStation.
+4. Запустіть **R36S Pad Link** у **Ports**. На dArkOS перший запуск автоматично встановлює `python3-pygame` через Wi-Fi (1-3 хвилини, на екрані з'являється повідомлення); за бажанням можете встановити його самі через SSH заздалегідь: `sudo apt update && sudo apt install -y python3-pygame`.
+5. На ПК завантажте `PadLinkReceiver.exe` з GitHub Releases або з `http://<IP-консолі>:47980` і запустіть його.
+
 ## Вимоги
 
 ### Консоль
 
 - Портативна консоль R36S.
-- Тестована прошивка: PAN4ELEC (на базі AmberELEC, kernel 4.4.189, aarch64).
-- Інші прошивки, схожі на AmberELEC/ArkOS, можуть працювати, але не перевірені.
+- Прошивка PAN4ELEC (на базі AmberELEC, kernel 4.4.189, aarch64) перевірена автором проєкту; dArkOS перевірена спільнотою на R36S-V12 2023-08-18 Panel 0 (RTT 1-3 мс). Інші прошивки родини AmberELEC/ArkOS також можуть працювати.
+- Python 3 з pygame (у PAN4ELEC уже встановлений; на dArkOS встановлюється автоматично під час першого запуску).
 - USB Wi-Fi адаптер у OTG-порті R36S.
-- SSH-доступ для встановлення.
+- SSH-доступ лише якщо ви обираєте альтернативне встановлення через SSH або потребуєте доступу для розробки.
 
 ### ПК
 
@@ -55,34 +65,29 @@ R36S Pad Link перетворює портативну консоль R36S на
 
 Режим USB device/gadget на тестованому ядрі неможливий: USB-контролер працює лише в режимі host, а єдиний OTG-порт уже зайнятий Wi-Fi адаптером. Тому використовується UDP/Wi-Fi.
 
-## Встановлення на консоль
+## Встановлення через SSH (альтернатива)
 
-### Встановлювач для Windows
-
-1. Завантажте найновіший release zip зі [GitHub Releases](https://github.com/Nikman17/r36s-padlink/releases) і розпакуйте його.
-2. Встановіть PuTTY, якщо його ще немає. Скрипт очікує `plink.exe` і `pscp.exe` у `C:\Program Files\PuTTY`.
-3. Виконайте:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -ConsoleHost <IP-консолі>
-```
-
-Скрипт запитає SSH-пароль консолі. Якщо не передати `-HostKey`, PuTTY інтерактивно запитає, чи довіряти ключу консолі. Для неінтерактивного запуску передайте `-Password` і `-HostKey` явно.
-
-Якщо встановлення виконується з git clone, а не з release zip, спочатку скопіюйте `PadLinkReceiver.exe` з GitHub Releases у `pc\`. Інакше консоль не зможе віддавати Windows-приймач.
-
-### Ручне встановлення з будь-якої ОС
-
-З кореня розпакованого release або репозиторію:
+Розпакуйте `R36S-PadLink-v<ver>.zip` і скопіюйте вміст його теки `ports` на консоль:
 
 ```sh
-ssh root@<IP-консолі> "rm -rf /tmp/padlink-deploy && mkdir -p /tmp/padlink-deploy/pc"
-scp -r console common root@<IP-консолі>:/tmp/padlink-deploy/
-scp pc/PadLinkReceiver.exe pc/padlink_receiver.py root@<IP-консолі>:/tmp/padlink-deploy/pc/
-ssh root@<IP-консолі> "chmod +x /tmp/padlink-deploy/console/install.sh && sh /tmp/padlink-deploy/console/install.sh"
+# AmberELEC / PAN4ELEC
+scp -r ports/* root@<IP-консолі>:/storage/roms/ports/
+
+# dArkOS
+scp -r ports/* ark@<IP-консолі>:/roms/ports/
 ```
 
-Інсталятор копіює програму в `/storage/.config/r36s-padlink`, додає `R36S Pad Link` у Ports EmulationStation, вимикає старий сервіс `r36s-net-gamepad`, якщо він існує, і перезапускає EmulationStation.
+Окремого встановлення не потрібно. EmulationStation перечитує Ports лише під час запуску, тож перезапустіть її один раз, щоб з'явився **R36S Pad Link**: `systemctl restart emustation` на AmberELEC/PAN4ELEC, `sudo systemctl restart emulationstation` на dArkOS (або просто перезавантажте консоль).
+
+## Оновлення
+
+Просто скопіюйте файли знову з новішого release. Файлів `settings.json`, `profiles.json` і `hardware.json` всередині `r36s-padlink/` немає в zip, тож ваші налаштування зберігаються.
+
+Якщо ви оновлюєтесь з v1.0.0: також перезапишіть старий `R36S Pad Link.sh`. Під час першого запуску ваші налаштування будуть автоматично скопійовані з `/storage/.config/r36s-padlink`, після чого цю стару теку можна видалити (`rm -rf /storage/.config/r36s-padlink`).
+
+## Видалення
+
+Видаліть `R36S Pad Link.sh` і теку `r36s-padlink` з теки `ports` на SD-карті.
 
 ## Використання на ПК
 
@@ -132,33 +137,24 @@ python3 padlink_receiver.py
 - Перевірте, чи гостьова мережа або client isolation у роутері не блокує трафік між пристроями.
 - Якщо UDP broadcast discovery нестабільне, використайте `PadLinkReceiver.exe --host <IP-консолі>`.
 - У Windows перевірте `joy.cpl`: віртуальний контролер має існувати й реагувати.
-- Журнал консольної програми: `/storage/.config/r36s-padlink/app.log`.
+- Журнал консольної програми: `ports/r36s-padlink/app.log`; його можна прочитати з ПК через SD-карту.
 - Якщо віртуальний контролер не створюється у Windows, перевстановіть або відновіть ViGEmBus і запустіть приймач ще раз.
 
 ## Файли на консолі
 
-Каталог програми: `/storage/.config/r36s-padlink/`:
+Каталог програми: `ports/r36s-padlink/` усередині теки ports прошивки (`/storage/roms/ports` на AmberELEC/PAN4ELEC, `/roms/ports` на dArkOS), тож його можна прочитати з ПК через SD-карту:
 
 - `settings.json` — мова, активний профіль, яскравість/вимкнення екрана та HTTP.
 - `profiles.json` — чотири профілі, розкладки, перепризначення, турбо й налаштування стіків.
 - `hardware.json` — коди кнопок/осей і результати калібрування.
 - `padlink_main.py`, `padlink/`, `common/` — програма.
+- `fonts/` — вбудовані шрифти Liberation.
 - `pc/` — невелика вебсторінка та файли приймача, які віддаються на порту 47980.
-- `uninstall.sh` — видалення програми.
 - `app.log` — журнал запуску.
-
-## Видалення
-
-Виконайте на консолі:
-
-```sh
-sh /storage/.config/r36s-padlink/uninstall.sh
-```
-
-Це видалить програму й пункт Ports і перезапустить EmulationStation. Якщо старий сервіс `r36s-net-gamepad` досі існує, програма видалення спробує знову ввімкнути його, оскільки інсталятор вимкнув його під час встановлення.
 
 ## Як це працює
 
+- Лаунчер `R36S Pad Link.sh` знаходить власну теку поруч із `r36s-padlink`, тому не потребує встановлення. Під час першого запуску він одноразово копіює налаштування v1.0 з `/storage/.config/r36s-padlink`; якщо pygame відсутній на прошивці на базі Debian, він встановлює `python3-pygame` через apt; програму він запускає через passwordless sudo, якщо воно доступне (наприклад на dArkOS), а інакше від поточного користувача — AmberELEC і так запускає ports від root.
 - `padlink_main.py` запускає незалежне від pygame ядро вводу/мережі перед процесом інтерфейсу. На консолі ядро створюється через `fork` як окремий процес; воно напряму читає evdev-пристрій R36S і може захопити його.
 - Перетворювач вводу переводить фізичні кнопки й осі стіків у вибрану віртуальну розкладку, застосовуючи турбо й обробку стіків.
 - UDP-порт **47999** використовує протокол версії 2: JSON-пакети керування для виявлення й керування з'єднанням, компактні бінарні пакети STATE для вводу та PING/PONG для вимірювання RTT.
@@ -195,11 +191,23 @@ python tools/render_reddit.py
 
 Згенеровані каталоги `previews/` і `reddit/` не комітяться в git. Вибрані зображення для документації копіюються в `docs/screenshots/`.
 
-Розгортання на dev-консоль:
+Збірка release-артефактів після того, як створено `pc\PadLinkReceiver.exe`:
+
+```sh
+python tools/build_release.py
+```
+
+Скрипт створює zip портативного порту, таке саме дерево розпакованим у `dist-release/ports/`, копію приймача й `SHA256SUMS.txt` у виключеному з git каталозі `dist-release/`.
+
+Розгортання напряму з клону репозиторію на консоль для розробки:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -ConsoleHost <IP-консолі>
+# dArkOS:
+powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -ConsoleHost <IP-консолі> -User ark -PortsDir /roms/ports
 ```
+
+Для такого розгортання також потрібен `PadLinkReceiver.exe` у `pc/`.
 
 `deploy.local.ps1` — виключений з git особистий скрипт-обгортка з адресою, паролем і ключом хоста консолі автора проєкту. За потреби створіть подібний локальний скрипт, але не коммітьте його.
 
@@ -211,6 +219,6 @@ powershell -ExecutionPolicy Bypass -File .\deploy.ps1 -ConsoleHost <IP-конс�
 
 R36S Pad Link поширюється за [лицензією MIT](LICENSE).
 
-Дякуємо авторам pygame, vgamepad, ViGEmBus і Liberation fonts. Копії Liberation fonts у `tools/fonts/` ліцензовані під SIL Open Font License 1.1; див. `tools/fonts/OFL.txt`.
+Дякуємо авторам pygame, vgamepad, ViGEmBus і Liberation fonts. Дякуємо спільноті r/R36S за тестування на dArkOS і відгуки. Копії Liberation fonts у `tools/fonts/` ліцензовані під SIL Open Font License 1.1; див. `tools/fonts/OFL.txt`.
 
 Проєкт не пов'язаний з Microsoft, Sony або Nintendo. Xbox, PlayStation, DualShock, Nintendo та пов'язані назви є торговельними марками відповідних власників.

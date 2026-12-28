@@ -27,9 +27,13 @@ def font_path(bold=False):
     bundled = os.path.abspath(
         os.path.join(os.path.dirname(__file__), "..", "..", "..", "tools", "fonts")
     )
+    port = os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "fonts")
+    )
     bases = [
         "/usr/share/fonts/liberation",
         os.environ.get("PADLINK_FONT_DIR", ""),
+        port,
         bundled,
     ]
     for base in bases:

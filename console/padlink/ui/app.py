@@ -76,7 +76,7 @@ class PadlinkUI:
         return self.profiles[self.settings.get("active_profile", 1) - 1]
 
     def lang(self):
-        return self.settings.get("language", "uk")
+        return self.settings.get("language", "en")
 
     def push_config(self):
         profile = dict(self.profile)

@@ -14,7 +14,7 @@ from ..model import atomic_write_json
 
 
 class Wizard:
-    def __init__(self, fonts, hardware, home, lang="uk"):
+    def __init__(self, fonts, hardware, home, lang="en"):
         self.fonts = fonts
         self.hardware = copy.deepcopy(hardware)
         self.home = home

@@ -197,7 +197,7 @@ STRINGS = {
 
 
 def tr(lang, key, **kw):
-    s = STRINGS.get(lang, STRINGS["uk"]).get(key, STRINGS["uk"].get(key, key))
+    s = STRINGS.get(lang, STRINGS["en"]).get(key, STRINGS["en"].get(key, key))
     return s.format(**kw) if kw else s
 
 

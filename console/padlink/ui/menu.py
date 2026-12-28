@@ -9,6 +9,7 @@ from ..i18n import tr, physical_label
 from ..model import OUTPUTS, FACES, apply_layout_defaults, default_profile
 from ..mapper import Mapper, process_stick
 from .. import hw as hwm
+from .. import __version__
 
 CATS = [
     "controller",
@@ -74,7 +75,7 @@ class Menu:
         return self.profiles[self.settings.get("active_profile", 1) - 1]
 
     def lang(self):
-        return self.settings.get("language", "uk")
+        return self.settings.get("language", "en")
 
     def profile_title(self, n=None):
         n = n or self.settings.get("active_profile", 1)
@@ -212,7 +213,7 @@ class Menu:
                     stats.get("max", 0),
                 )
             return [
-                make_row("version", tr(lang, "version"), "1.0.0"),
+                make_row("version", tr(lang, "version"), __version__),
                 make_row("rtt", tr(lang, "rtt"), rtxt),
                 make_row("pps", tr(lang, "pps"), str(link.get("pps", 0))),
                 make_row("uptime", tr(lang, "uptime"), self.snap.get("uptime", "--")),
