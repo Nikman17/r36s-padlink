@@ -21,6 +21,7 @@ Turn an R36S handheld into a wireless gamepad for your PC over Wi-Fi. The consol
 - On-device calibration wizard for buttons and analog-stick ranges/directions.
 - UDP broadcast auto-discovery; no PC-side configuration is needed on a normal home network.
 - The console serves the PC receiver at `http://<console-ip>:47980`.
+- Receivers for Windows (tested) and Linux, plus a community-made [Android receiver](#android-receiver-community-build).
 - Low-latency design: input handling runs in a separate process from the pygame UI, controller state is sent immediately when it changes, repeated every 8 ms while input is active, and reduced to a 100 ms keepalive when idle. The console also makes a best-effort attempt to disable Wi-Fi power save.
 - Measured on the target Wi-Fi setup: about 3-10 ms RTT, typically around 4 ms; a community report on dArkOS measured 1-3 ms.
 
@@ -60,6 +61,7 @@ The English screenshots use simulated data; no real hostnames or network address
 
 - Windows 10/11 x64 with ViGEmBus. The receiver executable bundles the ViGEmBus installer and offers to install it when needed. Windows x64 is the tested laptop side.
 - Alternatively, Linux with Python 3, `vgamepad`, and write access to `/dev/uinput`. Linux support is less tested.
+- Android 8.0+ with [Shizuku](https://shizuku.rikka.app/) can use the community [Android receiver](#android-receiver-community-build).
 
 USB device/gadget mode is not possible on the tested kernel: the USB controller is host-only, and the only OTG port is already used by the Wi-Fi dongle. Wi-Fi/UDP is therefore the transport.
 
@@ -114,6 +116,20 @@ python3 padlink_receiver.py
 
 The user running the receiver needs permission to write to `/dev/uinput` (for example through a udev rule or a suitable group). Depending on the distribution, `sudo modprobe uinput` may also be necessary. Linux support is less tested than Windows.
 
+### Android receiver (community build)
+
+`PadLinkReceiver-Android.apk` on [GitHub Releases](https://github.com/Nikman17/r36s-padlink/releases) was made by [u/Sweet_Shoulder6633](https://www.reddit.com/user/Sweet_Shoulder6633/) and is shared here with thanks. It turns an Android phone or tablet into the receiver: the console's input shows up on Android as a generic gamepad named "PadLink Gamepad", so it works in Android games and emulators that support controllers.
+
+It needs Android 8.0 or newer and [Shizuku](https://shizuku.rikka.app/), which gives the app the shell-level access needed to create a virtual gamepad without root.
+
+1. Install Shizuku from Google Play or its [GitHub releases](https://github.com/RikkaApps/Shizuku/releases) and start it: via Wireless debugging on Android 11+, via `adb` from a PC on Android 10 and older, or directly on a rooted device (see the [Shizuku guide](https://shizuku.rikka.app/guide/setup/)). Without root, Shizuku has to be started again after every reboot.
+2. Install `PadLinkReceiver-Android.apk`; allow installing apps from unknown sources if Android asks.
+3. Put the Android device on the same Wi-Fi network as the R36S and start **R36S Pad Link** on the console.
+4. Open **PadLink Receiver**, leave the IP field empty for auto-discovery (or type the console IP), tap **Start** and allow the Shizuku permission.
+5. When the status shows "Connected", switch to your game. A notification stays while the receiver runs; stop it with **Stop** in the app or in the notification.
+
+Android always sees a generic gamepad, so the PlayStation layout does not create a DualShock 4 there; the console's button mapping still applies. The APK is built and signed by its author, not by this project; its SHA-256 is listed in `SHA256SUMS.txt` on the release page.
+
 ## Controls
 
 - **Hold FN for 0.8 s**: open the menu.
@@ -158,6 +174,7 @@ The app directory is `ports/r36s-padlink/` inside the firmware's ports folder (`
 - UDP port **47999** carries protocol version 2: JSON control packets for discovery and connection management, compact binary STATE packets for controller input, and PING/PONG packets for RTT measurement.
 - The receiver broadcasts DISCOVER, the console answers ANNOUNCE, the receiver sends HELLO, and the console answers WELCOME with the active controller type/layout.
 - The receiver uses `vgamepad` to create either a virtual Xbox 360 controller or a virtual DualShock 4 controller and applies the newest in-order STATE packet.
+- The community Android receiver speaks the same protocol and creates its gamepad through Linux `/dev/uhid`, in a helper process that Shizuku starts with shell permissions.
 - HTTP port **47980** is a small file server for the receiver download.
 - USB gadget mode would require kernel/device support this R36S setup does not have, so the current transport is Wi-Fi only.
 
@@ -212,11 +229,12 @@ This developer deploy also needs `PadLinkReceiver.exe` in `pc/`.
 ## Roadmap
 
 - Wired USB transport. The tested PAN4ELEC kernel is USB host-only and the only OTG port is occupied by the Wi-Fi dongle, so plausible routes are a small USB bridge such as a Raspberry Pi Pico adapter or a custom kernel with working gadget support.
+- An official Android receiver, building on the community APK.
 
 ## License and credits
 
 R36S Pad Link is released under the [MIT License](LICENSE).
 
-Thanks to the authors of pygame, vgamepad, ViGEmBus and the Liberation fonts. Thanks to the r/R36S community for dArkOS testing and feedback. The Liberation font copies in `tools/fonts/` are licensed under the SIL Open Font License 1.1; see `tools/fonts/OFL.txt`.
+Thanks to the authors of pygame, vgamepad, ViGEmBus and the Liberation fonts. Thanks to [u/Sweet_Shoulder6633](https://www.reddit.com/user/Sweet_Shoulder6633/) for dArkOS support and testing and for the Android receiver, and to the r/R36S community for feedback. The Liberation font copies in `tools/fonts/` are licensed under the SIL Open Font License 1.1; see `tools/fonts/OFL.txt`.
 
 This project is not affiliated with Microsoft, Sony or Nintendo. Xbox, PlayStation, DualShock, Nintendo and related names are trademarks of their respective owners.
